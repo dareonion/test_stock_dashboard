@@ -1,0 +1,17 @@
+{% if symbols %}
+<ul class="chips">
+  {% for s in symbols %}
+  <li class="chip">
+    <span>{{ s }}</span>
+    <form hx-post="/watchlist/remove"
+          hx-swap="none"
+          hx-on::after-request="htmx.trigger('body', 'watchlist-changed')">
+      <input type="hidden" name="symbol" value="{{ s }}">
+      <button type="submit" aria-label="Remove {{ s }}" title="Remove {{ s }}">×</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">Watchlist is empty — add a ticker below.</p>
+{% endif %}

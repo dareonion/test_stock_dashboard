@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hot Stocks Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+</head>
+<body>
+  <header>
+    <h1>Hot Stocks Dashboard</h1>
+    <p class="muted">Live snapshots from yfinance · panels refresh every 60s</p>
+  </header>
+
+  <section class="watchlist">
+    <h2>Watchlist</h2>
+    <div id="watchlist-list"
+         hx-get="/partials/watchlist"
+         hx-trigger="load, watchlist-changed from:body"
+         hx-swap="innerHTML"></div>
+    <form hx-post="/watchlist/add"
+          hx-swap="none"
+          hx-on::after-request="this.reset(); htmx.trigger('body', 'watchlist-changed')">
+      <input name="symbol" placeholder="Add ticker (e.g. AAPL)" required autocomplete="off" maxlength="10">
+      <button type="submit">Add</button>
+    </form>
+  </section>
+
+  <div class="grid">
+    <section hx-get="/partials/movers?kind=gainers"
+             hx-trigger="load, every 60s, watchlist-changed from:body"
+             hx-swap="innerHTML"></section>
+    <section hx-get="/partials/movers?kind=losers"
+             hx-trigger="load, every 60s, watchlist-changed from:body"
+             hx-swap="innerHTML"></section>
+    <section hx-get="/partials/movers?kind=volume"
+             hx-trigger="load, every 60s, watchlist-changed from:body"
+             hx-swap="innerHTML"></section>
+    <section class="wide"
+             hx-get="/partials/options"
+             hx-trigger="load, every 60s, watchlist-changed from:body"
+             hx-swap="innerHTML"></section>
+  </div>
+</body>
+</html>

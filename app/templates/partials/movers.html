@@ -1,0 +1,27 @@
+<h2>{{ title }}</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Symbol</th>
+      <th class="num">Price</th>
+      <th class="num">Change</th>
+      {% if kind == 'volume' %}<th class="num">Volume</th>{% endif %}
+      <th class="num">5d</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for q in quotes %}
+    <tr>
+      <td class="sym">{{ q.symbol }}</td>
+      <td class="num">${{ "%.2f"|format(q.price) }}</td>
+      <td class="num {% if q.change_pct >= 0 %}up{% else %}down{% endif %}">
+        {{ "%+.2f"|format(q.change_pct) }}%
+      </td>
+      {% if kind == 'volume' %}<td class="num">{{ q.volume|fmt_num }}</td>{% endif %}
+      <td class="num spark">{{ q.history|spark }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="muted">No data — add tickers to your watchlist.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>

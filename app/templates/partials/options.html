@@ -1,0 +1,29 @@
+<h2>Unusual Options Activity</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Contract</th>
+      <th>Side</th>
+      <th class="num">Volume</th>
+      <th class="num">OI</th>
+      <th class="num">Vol/OI</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for o in options %}
+    <tr>
+      <td class="sym">{{ o.contract }}</td>
+      <td class="{% if o.type == 'C' %}up{% else %}down{% endif %}">{{ o.type }}</td>
+      <td class="num">
+        <span class="bar">{{ o.volume|bar(max_vol) }}</span>{{ o.volume|fmt_num }}
+      </td>
+      <td class="num">{{ o.open_interest|fmt_num }}</td>
+      <td class="num">
+        {% if o.open_interest == 0 %}∞{% else %}{{ "%.1f"|format(o.vol_oi_ratio) }}x{% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="muted">No unusual options detected on watchlist (nearest expiry, vol ≥ 500, vol/OI ≥ 2).</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
