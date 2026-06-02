@@ -7,7 +7,8 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from .data import get_quotes, get_unusual_options, load_watchlist, save_watchlist
+from . import storage
+from .data import DB_PATH, HISTORY_DAYS, get_quotes, get_unusual_options, load_watchlist, save_watchlist
 
 BASE = Path(__file__).resolve().parent
 WATCHLIST_PATH = BASE.parent / "watchlist.txt"
@@ -80,6 +81,22 @@ def options(request: Request) -> HTMLResponse:
         request,
         "partials/options.html",
         {"options": opts[:15], "max_vol": max_vol},
+    )
+
+
+@app.get("/partials/snapshot", response_class=HTMLResponse)
+def snapshot(request: Request) -> HTMLResponse:
+    symbols = load_watchlist(WATCHLIST_PATH)
+    quotes = get_quotes(symbols)
+    quotes.sort(key=lambda q: q.symbol)
+    return templates.TemplateResponse(
+        request,
+        "partials/snapshot.html",
+        {
+            "quotes": quotes,
+            "bar_count": storage.row_count(DB_PATH),
+            "history_days": HISTORY_DAYS,
+        },
     )
 
 

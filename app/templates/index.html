@@ -28,6 +28,10 @@
   </section>
 
   <div class="grid">
+    <section class="wide"
+             hx-get="/partials/snapshot"
+             hx-trigger="load, every 60s, watchlist-changed from:body"
+             hx-swap="innerHTML"></section>
     <section hx-get="/partials/movers?kind=gainers"
              hx-trigger="load, every 60s, watchlist-changed from:body"
              hx-swap="innerHTML"></section>

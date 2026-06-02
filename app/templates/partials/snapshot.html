@@ -1,0 +1,33 @@
+<h2>Watchlist Snapshot <span class="muted" style="font-weight:normal;text-transform:none;letter-spacing:0">· {{ bar_count|fmt_num }} bars stored</span></h2>
+<table>
+  <thead>
+    <tr>
+      <th>Symbol</th>
+      <th class="num">Open</th>
+      <th class="num">High</th>
+      <th class="num">Low</th>
+      <th class="num">Close</th>
+      <th class="num">Change</th>
+      <th class="num">Volume</th>
+      <th class="num">{{ history_days }}d</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for q in quotes %}
+    <tr>
+      <td class="sym">{{ q.symbol }}</td>
+      <td class="num">${{ "%.2f"|format(q.open) }}</td>
+      <td class="num up">${{ "%.2f"|format(q.high) }}</td>
+      <td class="num down">${{ "%.2f"|format(q.low) }}</td>
+      <td class="num">${{ "%.2f"|format(q.close) }}</td>
+      <td class="num {% if q.change_pct >= 0 %}up{% else %}down{% endif %}">
+        {{ "%+.2f"|format(q.change_pct) }}%
+      </td>
+      <td class="num">{{ q.volume|fmt_num }}</td>
+      <td class="num spark">{{ q.history|spark }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" class="muted">No data — add tickers to your watchlist.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>

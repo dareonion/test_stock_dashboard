@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 .DS_Store
 .claude/
+history.db
+history.db-journal
+history.db-wal
+history.db-shm

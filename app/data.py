@@ -8,20 +8,32 @@ from typing import Callable
 
 import yfinance as yf
 
+from . import storage
+
+DB_PATH = Path(__file__).resolve().parent.parent / "history.db"
+HISTORY_DAYS = 30
+
 
 @dataclass
 class Quote:
     symbol: str
-    price: float
+    open: float
+    high: float
+    low: float
+    close: float
     prev_close: float
     volume: int
     history: list[float] = field(default_factory=list)
 
     @property
+    def price(self) -> float:
+        return self.close
+
+    @property
     def change_pct(self) -> float:
         if self.prev_close == 0:
             return 0.0
-        return (self.price - self.prev_close) / self.prev_close * 100
+        return (self.close - self.prev_close) / self.prev_close * 100
 
 
 @dataclass
@@ -82,7 +94,7 @@ def _fetch_quotes(symbols: list[str]) -> list[Quote]:
     try:
         data = yf.download(
             tickers=symbols,
-            period="5d",
+            period="1mo",
             interval="1d",
             group_by="ticker",
             progress=False,
@@ -91,20 +103,50 @@ def _fetch_quotes(symbols: list[str]) -> list[Quote]:
         )
     except Exception:
         return []
+
+    storage.init_db(DB_PATH)
+    bar_rows: list[tuple] = []
     quotes: list[Quote] = []
+
     for sym in symbols:
         try:
             df = data[sym] if len(symbols) > 1 else data
-            closes = [float(c) for c in df["Close"].dropna().tolist()]
-            vols = [int(v) for v in df["Volume"].dropna().tolist()]
-            if not closes:
+            df = df.dropna()
+            if df.empty:
                 continue
-            price = closes[-1]
-            prev = closes[-2] if len(closes) > 1 else price
-            volume = vols[-1] if vols else 0
-            quotes.append(Quote(symbol=sym, price=price, prev_close=prev, volume=volume, history=closes))
+            for ts, row in df.iterrows():
+                bar_rows.append(
+                    (
+                        sym,
+                        ts.strftime("%Y-%m-%d"),
+                        float(row["Open"]),
+                        float(row["High"]),
+                        float(row["Low"]),
+                        float(row["Close"]),
+                        int(row["Volume"]),
+                    )
+                )
+            last = df.iloc[-1]
+            prev = df.iloc[-2] if len(df) > 1 else last
+            quotes.append(
+                Quote(
+                    symbol=sym,
+                    open=float(last["Open"]),
+                    high=float(last["High"]),
+                    low=float(last["Low"]),
+                    close=float(last["Close"]),
+                    prev_close=float(prev["Close"]),
+                    volume=int(last["Volume"]),
+                )
+            )
         except Exception:
             continue
+
+    storage.upsert_bars(DB_PATH, bar_rows)
+
+    for q in quotes:
+        q.history = storage.recent_closes(DB_PATH, q.symbol, HISTORY_DAYS)
+
     return quotes
 
 
